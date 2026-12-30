@@ -432,6 +432,33 @@ async function doSearch(name){
   render(data,name,arkGrid);
 }
 
+// 원정대 배치표(raid.html)와 같은 저장소에 저장한다
+function rosterSaveButton(rep,got){
+  var slot=document.getElementById('rosterSave');
+  var btn=function(text){var b=document.createElement('button');b.className='sec-link';b.style.cursor='pointer';b.textContent=text;return b;};
+  var open=btn('원정대 배치표에 추가');slot.replaceChildren(open);
+  open.onclick=function(){
+    var q=document.createElement('input');q.placeholder='원정대 이름';q.maxLength=20;q.style.cssText='padding:6px 10px;border:1px solid #e2e5ec;border-radius:8px;width:140px';
+    var ok=btn('저장'),no=btn('취소');slot.replaceChildren(q,ok,no);q.focus();
+    no.onclick=function(){rosterSaveButton(rep,got);};
+    var done=function(){
+      var n=q.value.trim();if(!n){q.placeholder='이름을 입력해 줘';q.focus();return;}
+      try{
+        var raw=localStorage.getItem('raid'),D=raw?JSON.parse(raw):[];
+        D=D.filter(function(g){return g.n===n||g.c.length||g.rep||g.n!=='원정대1';});
+        var g=D.find(function(x){return x.n===n;});if(!g){g={n:n,c:[]};D.push(g);}
+        g.rep=rep;
+        got.forEach(function(c){
+          var old=g.c.find(function(x){return x[0]===c[0];});
+          if(!old)g.c.push([c[0],String(c[1])]);else if(c[1]>parseInt(old[1]))old[1]=String(c[1]);
+        });
+        localStorage.setItem('raid',JSON.stringify(D));
+      }catch(e){var f=document.createElement('span');f.textContent='저장하지 못했어요.';slot.replaceChildren(f);return;}
+      var a=document.createElement('a');a.className='sec-link';a.href='/raid.html';a.textContent='저장 완료 · 배치표 보기';slot.replaceChildren(a);
+    };
+    ok.onclick=done;q.onkeydown=function(e){if(e.key==='Enter'&&!e.isComposing)done();};
+  };
+}
 async function loadRoster(name){
   var box=document.getElementById('roster'),msg=document.getElementById('rosterMsg');
   var call=async function(type,n){var r=await fetch('/api/loa?type='+type+'&name='+encodeURIComponent(n));if(!r.ok)throw new Error(r.status);return r.json();};
@@ -449,12 +476,15 @@ async function loadRoster(name){
       var v=document.createElement('div');v.style.cssText='font-weight:800;color:var(--green)';v.textContent='전투력 …';
       d.append(t,s,v);box.appendChild(d);return v;
     });
+    var got=[];
     for(var i=0;i<list.length;i++){
       if(!box.isConnected)return;
-      try{var p=await call('profiles',list[i].CharacterName);cells[i].textContent='전투력 '+((p&&p.CombatPower)||'-');}
+      try{var p=await call('profiles',list[i].CharacterName);cells[i].textContent='전투력 '+((p&&p.CombatPower)||'-');
+        var v=parseFloat(String((p&&p.CombatPower)||'').replace(/,/g,''));if(v>=1)got.push([list[i].CharacterName,Math.floor(v)]);}
       catch(e){cells[i].textContent='전투력 -';if(e.message==='429'){msg.textContent='요청 한도 초과. 1분 뒤 다시 검색해 주세요.';return;}}
     }
     msg.textContent=list.length+'캐릭';
+    if(got.length&&box.isConnected)rosterSaveButton(name,got);
   }catch(e){msg.textContent='원정대를 불러오지 못했어요.';}
 }
 function add(h){var d=document.createElement('div');d.innerHTML=h;var a=document.getElementById('charArea');while(d.firstChild)a.appendChild(d.firstChild);}
@@ -734,7 +764,7 @@ function render(data,name,arkGrid){
   add(b);
 
   add('<div class="g2">'+buildEquip(eq)+buildEngr(engrData)+'</div>');
-  add('<div class="panel" style="margin-top:10px"><div class="panel-hd"><span class="panel-title">원정대 캐릭터</span><span id="rosterMsg"></span></div><div id="roster" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px"></div></div>');
+  add('<div class="panel" style="margin-top:10px"><div class="panel-hd"><span class="panel-title">원정대 캐릭터</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span id="rosterMsg"></span><span id="rosterSave"></span></span></div><div id="roster" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px"></div></div>');
   loadRoster(name);
   add('<div class="sec-hd" style="margin-top:16px"><div class="sec-title">더보기</div></div>');
   add('<div class="more-grid"><a class="more-btn" href="https://lo4.app/markets/refine-materials" target="_blank"><span class="mb-title">강화재료 시세</span><span class="mb-arr">↗</span></a><a class="more-btn" href="/raid.html"><span class="mb-title">원정대 배치표</span><span class="mb-arr">↗</span></a><a class="more-btn" href="https://kloa.gg/merchant" target="_blank"><span class="mb-title">떠돌이 상인</span><span class="mb-arr">↗</span></a><a class="more-btn" href="https://m.lopec.kr/tool/reward" target="_blank"><span class="mb-title">지옥 보상</span><span class="mb-arr">↗</span></a></div>');
