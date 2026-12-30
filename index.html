@@ -282,7 +282,7 @@ body{font-size:15px;line-height:1.45}
 <body>
 <div id="homeScreen">
   <div class="home-quick">
-    <a class="home-quick-btn" href="https://lo4.app/tools/auction-calculator" target="_blank" rel="noopener">⚖️ 경매입찰계산기 <span class="quick-arr">↗</span></a>
+    <a class="home-quick-btn" href="/raid.html">📋 레이드 배치표</a>
     <a class="home-quick-btn" href="https://zloa.net/craft" target="_blank" rel="noopener">🏰 영지 제작 계산기 <span class="quick-arr">↗</span></a>
   </div>
   <div class="hd">
@@ -298,10 +298,8 @@ body{font-size:15px;line-height:1.45}
     <div class="sc" onclick="go('https://loaup.com/character/'+enc())"><div class="sc-head"><span class="sc-name">📊 로아업</span><span class="sc-arr">↗</span></div><div class="sc-tags"><span class="stag-g stag">스펙업 분석</span><span class="stag">시세</span><span class="stag">젬 랭킹</span><span class="stag">숙제</span></div></div>
     <div class="sc" onclick="go('https://lopec.kr/character/specPoint/'+enc())"><div class="sc-head"><span class="sc-name">🏆 로펙</span><span class="sc-arr">↗</span></div><div class="sc-tags"><span class="stag-g stag">환산점수</span><span class="stag">기여도 계산</span><span class="stag">보상 효율</span></div></div>
     <div class="sc" onclick="go('https://lostbuilds.com')"><div class="sc-head"><span class="sc-name">⚔️ 로스트빌드</span><span class="sc-arr">↗</span></div><div class="sc-tags"><span class="stag-g stag">딜 시뮬레이터</span><span class="stag">스킬 분석</span><span class="stag">세팅 비교</span></div></div>
-    <div class="sc" onclick="go('https://www.aloa.gg/arkgrid')"><div class="sc-head"><span class="sc-name">🔮 ALOA</span><span class="sc-arr">↗</span></div><div class="sc-tags"><span class="stag-g stag">아크그리드 최적화</span><span class="stag-p stag">화면인식</span><span class="stag">악세 검색</span></div></div>
     <div class="sc" onclick="go('https://lo4.app/tools/auction-calculator')"><div class="sc-head"><span class="sc-name">🔨 LOALAB</span><span class="sc-arr">↗</span></div><div class="sc-tags"><span class="stag-g stag">경매입찰계산기</span><span class="stag">치명타</span><span class="stag">음돌</span><span class="stag">일정</span></div></div>
     <div class="sc" onclick="go('https://www.loavesting.com/calculator/t4')"><div class="sc-head"><span class="sc-name">📈 로아베스팅</span><span class="sc-arr">↗</span></div><div class="sc-tags"><span class="stag-g stag">재련 계산기</span><span class="stag-a stag">T4 계산기</span><span class="stag">강화 비용</span><span class="stag">재료 계산</span></div></div>
-    <div class="sc" onclick="go('https://loatto.kr')"><div class="sc-head"><span class="sc-name">🎯 로아또</span><span class="sc-arr">↗</span></div><div class="sc-tags"><span class="stag-g stag">젬파고</span><span class="stag-p stag">돌파고</span><span class="stag">통합 재련</span><span class="stag">지옥 보상</span></div></div>
     <div class="sc" onclick="go('https://loatool.taeu.kr')"><div class="sc-head"><span class="sc-name">🛠️ 로아도구</span><span class="sc-arr">↗</span></div><div class="sc-tags"><span class="stag-g stag">제작 손익</span><span class="stag">마리샵</span><span class="stag-a stag">크리스탈 시세</span></div></div>
   </div>
   <div class="install-wrap"><button class="install-btn install-hide" id="installBtn" onclick="installApp()"><span>📥</span> 앱으로 설치하기</button></div>
@@ -377,7 +375,6 @@ body{font-size:15px;line-height:1.45}
 </div>
 
 <script>
-var API_KEY='eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsIng1dCI6IktYMk40TkRDSTJ5NTA5NWpjTWk5TllqY2lyZyIsImtpZCI6IktYMk40TkRDSTJ5NTA5NWpjTWk5TllqY2lyZyJ9.eyJpc3MiOiJodHRwczovL2x1ZHkuZ2FtZS5vbnN0b3ZlLmNvbSIsImF1ZCI6Imh0dHBzOi8vbHVkeS5nYW1lLm9uc3RvdmUuY29tL3Jlc291cmNlcyIsImNsaWVudF9pZCI6IjEwMDAwMDAwMDA1OTE4MzQifQ.b9UnjFsLtOy5wxajlIi0PoiLTOYcacGnq2qQqEwqcyV5AXWvdtdvWTqM6tGBs9wiEm21znOvy48fse6ZW7ydA4DenRqVhTGeyqJw_DdBrpPLTBeXMfA8HndYlKMYQ10cKMptg-GU6Alj-UZAMPjtJGeEvoMdOE-eh28vyBmYMXcWPnJ6Cg-qNXZD9iwaLXUtZa5bfqaYq1w0jjH1UY12P-MrysBN0QDgk5PaGBS3m2eRCbhpjBowDBM_LUlgRCJDQVQMEahe6hCWttJUGsjrpC3vy57jyw27T7xRPzK_OoNU2w0ncxyr24A-r9qqbWAJNVUT-AaghabPFuIjyaW8Pg';
 var curChar='';
 var installPrompt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installPrompt=e;document.getElementById('installBtn').classList.remove('install-hide');});
@@ -404,33 +401,18 @@ async function doSearch(name){
   var area=document.getElementById('charArea');
   area.innerHTML='<div class="status loading" style="margin-top:16px">⏳ '+name+' 정보 불러오는 중...</div>';
 
-  var headers={'accept':'application/json','authorization':'bearer '+API_KEY};
-  var url='https://developer-lostark.game.onstove.com/armories/characters/'+encodeURIComponent(name)+'?filters=profiles%2Bequipment%2Bengravings%2Bgems%2Bark-passive%2Barkpassive';
-  var arkUrl='https://developer-lostark.game.onstove.com/armories/characters/'+encodeURIComponent(name)+'/arkgrid';
-  var gemUrl='https://developer-lostark.game.onstove.com/armories/characters/'+encodeURIComponent(name)+'/gems';
+  var url='/api/loa?type=armory&name='+encodeURIComponent(name);
+  var arkUrl='/api/loa?type=arkgrid&name='+encodeURIComponent(name);
+  var gemUrl='/api/loa?type=gems&name='+encodeURIComponent(name);
   var data=null;
   var arkGrid=null;
   var gemData=null;
   try{
-    var r=await fetch(url,{headers:headers});
+    var r=await fetch(url);
     if(r.ok)data=await r.json();
     else if(r.status===429){area.innerHTML='<div class="status err" style="margin-top:16px">❌ API 요청 한도 초과.</div>';return;}
     else if(r.status===404){area.innerHTML='<div class="status err" style="margin-top:16px">❌ 캐릭터를 찾을 수 없어요.</div>';return;}
   }catch(ex){console.log('기본 정보 API 오류:',ex);}
-
-  // 아크그리드는 별도 엔드포인트에서 호출한다. 실패해도 나머지 정보는 그대로 표시한다.
-  try{
-    var ar=await fetch(arkUrl,{headers:headers});
-    if(ar.ok)arkGrid=await ar.json();
-    else console.log('아크그리드 API 상태:',ar.status);
-  }catch(ex){console.log('아크그리드 API 오류:',ex);}
-
-  // 보석은 통합 armory 응답에서 빠지는 경우가 있어 /gems 엔드포인트를 별도로 한 번 더 호출한다.
-  try{
-    var gr=await fetch(gemUrl,{headers:headers});
-    if(gr.ok)gemData=await gr.json();
-    else console.log('보석 API 상태:',gr.status);
-  }catch(ex){console.log('보석 API 오류:',ex);}
 
   if(data&&gemData){
     data.ArmoryGem=gemData;
@@ -450,6 +432,31 @@ async function doSearch(name){
   render(data,name,arkGrid);
 }
 
+async function loadRoster(name){
+  var box=document.getElementById('roster'),msg=document.getElementById('rosterMsg');
+  var call=async function(type,n){var r=await fetch('/api/loa?type='+type+'&name='+encodeURIComponent(n));if(!r.ok)throw new Error(r.status);return r.json();};
+  msg.textContent='불러오는 중...';
+  try{
+    var all=await call('siblings',name)||[];
+    var me=all.find(function(c){return c.CharacterName.toLowerCase()===name.toLowerCase();});
+    if(!me){msg.textContent='원정대 정보가 없어요.';return;}
+    var lv=function(c){return parseFloat(String(c.ItemAvgLevel).replace(/,/g,''))||0;};
+    var list=all.filter(function(c){return c.ServerName===me.ServerName;}).sort(function(a,b){return lv(b)-lv(a);}).slice(0,24);
+    var cells=list.map(function(c){
+      var d=document.createElement('div');d.style.cssText='border:1px solid #e2e5ec;border-radius:8px;padding:10px 12px';
+      var t=document.createElement('strong');t.textContent=c.CharacterName;
+      var s=document.createElement('div');s.style.cssText='font-size:12px;opacity:.7';s.textContent=c.CharacterClassName+' · '+c.ItemAvgLevel;
+      var v=document.createElement('div');v.style.cssText='font-weight:800;color:var(--green)';v.textContent='전투력 …';
+      d.append(t,s,v);box.appendChild(d);return v;
+    });
+    for(var i=0;i<list.length;i++){
+      if(!box.isConnected)return;
+      try{var p=await call('profiles',list[i].CharacterName);cells[i].textContent='전투력 '+((p&&p.CombatPower)||'-');}
+      catch(e){cells[i].textContent='전투력 -';if(e.message==='429'){msg.textContent='요청 한도 초과. 1분 뒤 다시 검색해 주세요.';return;}}
+    }
+    msg.textContent=list.length+'캐릭';
+  }catch(e){msg.textContent='원정대를 불러오지 못했어요.';}
+}
 function add(h){var d=document.createElement('div');d.innerHTML=h;var a=document.getElementById('charArea');while(d.firstChild)a.appendChild(d.firstChild);}
 
 // HTML/툴팁 텍스트 정리
@@ -727,12 +734,10 @@ function render(data,name,arkGrid){
   add(b);
 
   add('<div class="g2">'+buildEquip(eq)+buildEngr(engrData)+'</div>');
-  add('<div class="g2" style="margin-top:10px">'+buildAcc(eq)+buildBrac(eq)+'</div>');
-  add('<div class="sec-hd"><div class="sec-title">보석</div></div>');
-  add(buildGems(gems,gemSource));
-  add('<div class="g2" style="margin-top:16px">'+buildArk(arkGrid,E)+buildStats(p,E)+'</div>');
+  add('<div class="panel" style="margin-top:10px"><div class="panel-hd"><span class="panel-title">원정대 캐릭터</span><span id="rosterMsg"></span></div><div id="roster" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px"></div></div>');
+  loadRoster(name);
   add('<div class="sec-hd" style="margin-top:16px"><div class="sec-title">더보기</div></div>');
-  add('<div class="more-grid"><a class="more-btn" href="https://lo4.app/markets/refine-materials" target="_blank"><span class="mb-title">강화재료 시세</span><span class="mb-arr">↗</span></a><a class="more-btn" href="https://lo4.app/tools/auction-calculator" target="_blank"><span class="mb-title">경매 입찰 계산기</span><span class="mb-arr">↗</span></a><a class="more-btn" href="https://kloa.gg/merchant" target="_blank"><span class="mb-title">떠돌이 상인</span><span class="mb-arr">↗</span></a><a class="more-btn" href="https://loatto.kr/hell-rewards" target="_blank"><span class="mb-title">지옥 보상</span><span class="mb-arr">↗</span></a></div>');
+  add('<div class="more-grid"><a class="more-btn" href="https://lo4.app/markets/refine-materials" target="_blank"><span class="mb-title">강화재료 시세</span><span class="mb-arr">↗</span></a><a class="more-btn" href="/raid.html"><span class="mb-title">원정대 배치표</span><span class="mb-arr">↗</span></a><a class="more-btn" href="https://kloa.gg/merchant" target="_blank"><span class="mb-title">떠돌이 상인</span><span class="mb-arr">↗</span></a><a class="more-btn" href="https://m.lopec.kr/tool/reward" target="_blank"><span class="mb-title">지옥 보상</span><span class="mb-arr">↗</span></a></div>');
 }
 
 function buildEquip(eq){

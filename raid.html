@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>레이드 배치표 — MLOA</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7f9;--card:#fff;--fg:#1c2330;--line:#dde1e8;--ac:#059669;--hit:#dbe7ff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#13161c;--card:#1d222b;--fg:#e8ebf1;--line:#343b48;--ac:#7ea2f5;--hit:#2a3b63;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#13161c;--card:#1d222b;--fg:#e8ebf1;--line:#343b48;--ac:#7ea2f5;--hit:#2a3b63;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
+h1{font-size:20px;margin:0 0 12px}section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
+input,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{cursor:pointer}.pri{color:var(--ac);border-color:var(--ac);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.title{font-weight:700;width:180px}
+.scroll{overflow-x:auto;margin-top:10px}table{border-collapse:collapse;white-space:nowrap}
+th,td{border:1px solid var(--line);padding:5px 10px;text-align:center;min-width:80px}
+th:first-child{position:sticky;left:0;background:var(--card);text-align:left}
+td.hit{background:var(--hit);font-weight:600}th button{border:0;padding:2px 8px;background:none}th:first-child{z-index:1}
+th.drag{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}th.drag{position:relative;padding:18px 22px 6px}button.nm{white-space:pre-line}th button.x{position:absolute;top:1px;right:1px;padding:0 6px;opacity:.6}th.moving{opacity:.4}th.over{background:var(--hit)}
+#msg{min-height:1.5em;color:var(--ac)}
+.tabs{margin-bottom:12px}.tabs button[aria-pressed=true]{color:var(--ac);border-color:var(--ac);font-weight:700}
+#v2 .row{margin-bottom:8px}table.together td{white-space:pre-line;vertical-align:top}td.none{opacity:.5}
+.menu{max-height:220px;overflow-y:auto;max-width:260px;border:1px solid var(--line);border-radius:8px}.menu button{display:block;width:100%;text-align:left;border:0;border-radius:0}.menu button.on{background:var(--hit);font-weight:600}
+</style>
+</head>
+<body>
+<p><a href="/" style="color:var(--ac)">← MLOA 홈</a></p>
+
+<h1>레이드 배치표</h1>
+<div class="row tabs"><button id="t1" aria-pressed="true">배치표</button><button id="t2" aria-pressed="false">같이 갈 레이드</button></div>
+<div id="v1">
+<div id="list"></div>
+<button class="pri" id="new">+ 원정대 만들기</button>
+</div>
+<div id="v2" hidden></div>
+<script>
+const R=[[1000,'성당노말'],[1250,'세르카노말'],[2000,'벨가르딘노말'],[2350,'성당하드'],[2650,'세르카하드'],[3400,'벨가르딘하드'],[3900,'성당마스터'],[4400,'세르카마스터'],[5700,'벨가르딘마스터'],[6900,'세르카나메'],[8800,'벨가르딘나메']];
+let D=[{n:'원정대1',c:[]}],note='',busy=false;
+try{const s=JSON.parse(localStorage.getItem('raid'));if(Array.isArray(s))D=s}catch(e){}
+const el=(t,p,x)=>{const e=document.createElement(t);Object.assign(e,p);if(x)x.append(e);return e};
+const save=()=>{try{localStorage.setItem('raid',JSON.stringify(D))}catch(e){}};
+function draw(focus){
+ const L=document.getElementById('list');L.textContent='';
+ sel=Math.max(0,Math.min(sel,D.length-1));
+ const nav=el('div',{className:'row tabs'},L);
+ const chips=D.map((g,i)=>{const b=el('button',{textContent:g.n||'이름 없음',ariaPressed:String(i===sel)},nav);b.onclick=()=>{sel=i;draw()};return b});
+ D.forEach((g,i)=>{if(i!==sel)return;
+  const s=el('section',{},L),top=el('div',{className:'row'},s);
+  const t=el('input',{className:'title',value:g.n,ariaLabel:'원정대 이름'},top);t.onchange=()=>{g.n=t.value;chips[i].textContent=g.n||'이름 없음';save()};
+  const del=el('button',{textContent:'원정대 삭제'},top);
+  del.onclick=()=>{if(del.dataset.ok){D.splice(i,1);save();draw()}else{del.dataset.ok=1;del.textContent='한 번 더 누르면 삭제'}};
+  const api=el('div',{className:'row'},s);api.style.marginTop='8px';
+  const rep=el('input',{placeholder:'대표 캐릭터 이름',value:g.rep||''},api);
+  const load=el('button',{className:'pri',textContent:'불러오기',disabled:busy},api),up=el('button',{textContent:'전투력 갱신',disabled:busy||!g.c.length},api);
+  load.onclick=()=>{const n=rep.value.trim();if(n)run(()=>importRoster(g,n))};
+  up.onclick=()=>run(()=>refresh(g));
+  el('div',{id:'note',textContent:note,ariaLive:'polite'},s);
+  const f=el('div',{className:'row'},s);f.style.marginTop='8px';
+  const a=el('input',{placeholder:'캐릭터 이름'},f),p=el('input',{placeholder:'전투력',inputMode:'numeric'},f),b=el('button',{className:'pri',textContent:'추가'},f),m=el('div',{id:'msg'},s);
+  const add=()=>{const n=a.value.trim(),v=p.value.trim().replace(/,/g,'');
+   if(!n||!/^\d+\+?$/.test(v)){m.textContent='이름과 전투력(숫자)을 입력해 줘.';return}
+   const old=g.c.find(c=>c[0]===n);old?old[1]=v:g.c.push([n,v]);save();draw(i)};
+  b.onclick=add;[a,p].forEach(x=>x.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)add()});
+  const tb=el('table',{},el('div',{className:'scroll'},s)),h=el('tr',{},tb);el('th',{textContent:'레이드'},h);
+  g.c.forEach((c,k)=>{const th=el('th',{},h);
+   const nm=el('button',{textContent:c[0]+'\n'+c[1],className:'nm',title:'눌러서 전투력 수정'},el('div',{},th));
+   nm.onclick=()=>{
+    th.textContent='';el('div',{textContent:c[0]},th);
+    const q=el('input',{value:c[1],inputMode:'numeric',size:7,ariaLabel:c[0]+' 전투력'},th),br=el('div',{},th);
+    const ok=el('button',{textContent:'저장'},br),no=el('button',{textContent:'취소'},br);
+    const done=()=>{const v=q.value.trim().replace(/,/g,'');if(!/^\d+\+?$/.test(v)){q.value='';q.placeholder='숫자만';return}c[1]=v;save();draw()};
+    ok.onclick=done;no.onclick=()=>draw();q.onkeydown=e=>{if(e.key==='Enter')done();if(e.key==='Escape')draw()};q.focus();q.select();
+   };
+   const bar=el('div',{},th);
+   const x=el('button',{textContent:'✕',title:'삭제',className:'x'},bar);
+   th.className='drag';
+   th.onpointerdown=e=>{
+    if(e.button||e.target===x||th.querySelector('input'))return;
+    const sx=e.clientX;let on=false,to=k;
+    const clear=()=>[...h.children].forEach(n=>n.classList.remove('over','moving'));
+    const move=ev=>{
+     if(ev.pointerId!==e.pointerId)return;
+     const dx=ev.clientX-sx;if(!on&&Math.abs(dx)<8)return;on=true;
+     const box=tb.parentNode,r=box.getBoundingClientRect();
+     if(ev.clientX>r.right-30)box.scrollLeft+=12;if(ev.clientX<r.left+110)box.scrollLeft-=12;
+     const cols=[...h.children].slice(1);to=cols.findIndex(n=>ev.clientX<n.getBoundingClientRect().right);if(to<0)to=cols.length-1;
+     clear();th.classList.add('moving');cols[to].classList.add('over');
+    };
+    const end=ev=>{
+     if(ev.pointerId!==e.pointerId)return;
+     removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+     if(!on)return;clear();
+     if(ev.type==='pointerup'){g.c.splice(to,0,...g.c.splice(k,1));save();draw()}
+    };
+    addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+   };
+   x.onclick=()=>{
+    bar.textContent='';el('div',{textContent:'지울까?'},bar);
+    const y=el('button',{textContent:'삭제'},bar),no=el('button',{textContent:'취소'},bar);
+    y.onclick=()=>{g.c.splice(k,1);save();draw()};no.onclick=()=>draw();
+   };
+  });
+  R.forEach(([need,name])=>{const tr=el('tr',{},tb);el('th',{textContent:need+' '+name},tr);
+   g.c.forEach(c=>{const v=parseInt(c[1]),ok=need<=v&&R.filter(r=>r[0]>need&&r[0]<=v).length<2;el('td',{textContent:ok?c[0]:'',className:ok?'hit':''},tr)})});
+  if(focus===i)a.focus();
+ });
+}
+document.getElementById('new').onclick=()=>{D.push({n:'새 원정대',c:[]});sel=D.length-1;save();draw()};
+const call=async(type,name)=>{const r=await fetch('/api/loa?type='+type+'&name='+encodeURIComponent(name));
+ if(r.status===429)throw new Error('API 요청 한도를 넘었어. 1분 뒤에 다시 눌러 줘.');
+ if(!r.ok)throw new Error('API 호출 실패 ('+r.status+')');return r.json()};
+const power=async name=>{const p=await call('profiles',name);const v=parseFloat(String(p&&p.CombatPower||'').replace(/,/g,''));return v?Math.floor(v):0};
+// 저장된 값보다 높을 때만 바꾼다
+const keepMax=(g,name,v)=>{const old=g.c.find(c=>c[0]===name);if(!old)g.c.push([name,String(v)]);else if(v>parseInt(old[1]))old[1]=String(v)};
+const say=t=>{note=t;const m=document.getElementById('note');if(m)m.textContent=t};
+async function run(job){if(busy)return;busy=true;document.querySelectorAll('#list button').forEach(b=>b.disabled=true);
+ try{await job()}catch(e){say(e.message)}busy=false;save();draw()}
+async function importRoster(g,name){
+ say('원정대를 불러오는 중...');
+ const all=await call('siblings',name);
+ const me=all&&all.find(c=>c.CharacterName===name);
+ if(!me)throw new Error('캐릭터를 찾을 수 없어.');
+ const lv=c=>parseFloat(String(c.ItemAvgLevel).replace(/,/g,''))||0;
+ const list=all.filter(c=>c.ServerName===me.ServerName).sort((a,b)=>lv(b)-lv(a)).slice(0,24);
+ g.rep=name;const found=[];
+ for(const [i,c] of list.entries()){say('전투력 확인 중 '+(i+1)+'/'+list.length);const v=await power(c.CharacterName);if(v>=R[0][0])found.push([c.CharacterName,v]);save()}
+ found.sort((a,b)=>b[1]-a[1]).forEach(([n,v])=>keepMax(g,n,v));
+ say(found.length+'캐릭을 불러왔어.');
+}
+async function refresh(g){
+ const list=[...g.c];let fail=0;
+ for(const [i,c] of list.entries()){say('갱신 중 '+(i+1)+'/'+list.length);
+  try{const v=await power(c[0]);if(v)keepMax(g,c[0],v);else fail++}catch(e){if(/한도/.test(e.message))throw e;fail++}}
+ say(fail?'갱신 완료. '+fail+'캐릭은 불러오지 못해 기존 값을 뒀어.':'갱신 완료.');
+}
+const offG=new Set(),offR=new Set();
+let openR=false,sel=0;
+function draw2(){
+ const V=document.getElementById('v2');V.textContent='';
+ const pick=el('section',{},V);
+ const group=(title,items,off)=>{
+  const row=el('div',{className:'row'},pick);el('b',{textContent:title},row);
+  const box=(text,checked,fn)=>{const l=el('label',{},row),c=el('input',{type:'checkbox',checked},l);l.append(' '+text);c.onchange=()=>{fn(c.checked);draw2()}};
+  box('전체',items.every(x=>!off.has(x[0])),on=>items.forEach(x=>on?off.delete(x[0]):off.add(x[0])));
+  items.forEach(([key,text])=>box(text,!off.has(key),on=>on?off.delete(key):off.add(key)));
+ };
+ group('원정대',D.map(g=>[g,g.n]),offG);
+ {
+  const all=offR.size===0,picked=R.filter((r,i)=>!offR.has(i)).map(r=>r[1]);
+  const row=el('div',{className:'row'},pick);el('b',{textContent:'레이드'},row);
+  const head=el('button',{textContent:(all?'전체':picked.length===1?picked[0]:picked[0]+' 외 '+(picked.length-1)+'개')+(openR?' ▲':' ▼'),ariaExpanded:String(openR)},row);
+  head.onclick=()=>{openR=!openR;draw2()};
+  if(openR){
+   const menu=el('div',{className:'menu'},pick);
+   const item=(text,on,fn)=>{const b=el('button',{textContent:(on?'✓ ':'')+text,className:on?'on':'',ariaPressed:String(on)},menu);b.onclick=()=>{const y=menu.scrollTop;fn();draw2();const m=V.querySelector('.menu');if(m)m.scrollTop=y}};
+   item('전체',all,()=>offR.clear());
+   R.forEach((r,i)=>item(r[1],!all&&!offR.has(i),()=>{
+    if(all)R.forEach((x,j)=>{if(j!==i)offR.add(j)});else offR.has(i)?offR.delete(i):offR.add(i);
+    if(offR.size===R.length)offR.clear();
+   }));
+  }
+ }
+ const G=D.filter(g=>!offG.has(g)),out=el('section',{},V);
+ if(!G.length||R.every((r,i)=>offR.has(i))){out.textContent='원정대와 레이드를 하나 이상 골라 줘.';return}
+ const tb=el('table',{className:'together'},el('div',{className:'scroll'},out)),h=el('tr',{},tb);
+ el('th',{textContent:'레이드'},h);G.forEach(g=>el('th',{textContent:g.n},h));
+ R.forEach(([need,name],i)=>{if(offR.has(i))return;const tr=el('tr',{},tb);el('th',{textContent:name},tr);
+  G.forEach(g=>{const who=g.c.filter(c=>{const v=parseInt(c[1]);return need<=v&&R.filter(r=>r[0]>need&&r[0]<=v).length<2}).map(c=>c[0]);
+   el('td',{textContent:who.length?who.join('\n'):'갈 캐릭 없음',className:who.length?'':'none'},tr)})});
+}
+const tab=two=>{document.getElementById('v1').hidden=two;document.getElementById('v2').hidden=!two;
+ document.getElementById('t1').ariaPressed=String(!two);document.getElementById('t2').ariaPressed=String(two);two?draw2():draw()};
+document.getElementById('t1').onclick=()=>tab(false);
+document.getElementById('t2').onclick=()=>tab(true);
+draw();
+</script>
+</body>
+</html>
