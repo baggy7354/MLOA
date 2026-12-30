@@ -9,12 +9,21 @@ const PATHS = {
 };
 module.exports = async (req, res) => {
   const { type, name } = req.query;
+  // 붙여넣을 때 섞인 따옴표, bearer, 띄어쓰기, 줄바꿈을 제거한다
+  const raw = process.env.LOSTARK_API_KEY || '';
+  const key = raw.replace(/["'`\s\u200B-\u200D\uFEFF]/g, '').replace(/^bearer/i, '');
+  // 키 내용은 보여주지 않고 모양만 알려준다
+  if (type === 'check')
+    return res.status(200).json({
+      saved: raw.length > 0, length: key.length, dots: key.split('.').length - 1,
+      startsWithEyJ: key.startsWith('eyJ'), cleaned: raw !== key,
+    });
   if (!Object.prototype.hasOwnProperty.call(PATHS, type) || !name || String(name).length > 30)
     return res.status(400).json({ error: 'bad request' });
-  if (!process.env.LOSTARK_API_KEY) return res.status(500).json({ error: 'no api key' });
+  if (!key) return res.status(500).json({ error: 'no api key' });
   try {
     const r = await fetch(BASE + PATHS[type](encodeURIComponent(name)), {
-      headers: { accept: 'application/json', authorization: 'bearer ' + process.env.LOSTARK_API_KEY },
+      headers: { accept: 'application/json', authorization: 'bearer ' + key },
     });
     const body = await r.text();
     res.setHeader('content-type', 'application/json; charset=utf-8');
